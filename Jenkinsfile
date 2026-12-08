@@ -112,8 +112,7 @@ pipeline {
         stage('Push image') {
             when {
                 expression {
-                    return env.GIT_BRANCH == 'master' || env.GIT_BRANCH =~ /rel-.+/
-                        || env.GIT_BRANCH == 'OLMIS-8457-preview'
+                    return env.GIT_BRANCH == 'master' || env.GIT_BRANCH =~ /rel-.+/ || env.GIT_BRANCH == 'OLMIS-8457-preview'
                 }
             }
             steps {
