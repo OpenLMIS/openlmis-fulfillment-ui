@@ -1,4 +1,4 @@
-6.3.0-SNAPSHOT (WIP)
+6.3.0-OLMIS-8457 (preview version for testing) / 2026-12-08
 ==================
 New functionality:
 * [OLMIS-8457](https://openlmis.atlassian.net/browse/OLMIS-8457): Add the Transfers page under Stock management, behind `SHOW_TRANSFERS`, replacing the Request Transfer and Reallocate Stock menu entries. It lists the transfers of the user's home facility on Incoming and Outgoing tabs, with filters and the next action per row (edit, fulfil, receive, view).
