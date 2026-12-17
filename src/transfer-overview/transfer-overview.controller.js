@@ -200,7 +200,7 @@
         }
 
         function getReceiptAction(order) {
-            if (order.status === ORDER_STATUS.SHIPPED && canManagePod(order)) {
+            if (order.status === ORDER_STATUS.SHIPPED && rights.canReceive) {
                 return pod('transferOverview.receive', 'primary');
             }
             if ((order.status === ORDER_STATUS.SHIPPED || order.status === ORDER_STATUS.RECEIVED) &&
@@ -208,10 +208,6 @@
                 return pod('transferOverview.view', 'secondary');
             }
             return undefined;
-        }
-
-        function canManagePod(order) {
-            return rights.podManagePrograms.indexOf(order.program.id) > -1;
         }
 
         function edit(order) {
