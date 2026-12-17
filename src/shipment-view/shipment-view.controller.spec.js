@@ -170,7 +170,8 @@ describe('ShipmentViewController', function() {
             stateTrackerService = jasmine.createSpyObj('stateTrackerService', ['goToPreviousState']);
             authorizationService = jasmine.createSpyObj('authorizationService', ['hasRight']);
             FULFILLMENT_RIGHTS = {
-                ORDERS_EDIT: 'ORDERS_EDIT'
+                ORDERS_EDIT: 'ORDERS_EDIT',
+                TRANSFERS_SEND: 'TRANSFERS_SEND'
             };
 
             confirmService.confirm.andReturn($q.resolve());
@@ -224,6 +225,37 @@ describe('ShipmentViewController', function() {
             expect(authorizationService.hasRight).toHaveBeenCalledWith('ORDERS_EDIT', {
                 facilityId: order.supplyingFacility.id
             });
+        });
+
+        it('should check TRANSFERS_SEND at the supplying facility to cancel a transfer', function() {
+            order.type = 'TRANSFER_REQUEST';
+            spyOn(shipment, 'isEditable').andReturn(true);
+            authorizationService.hasRight.andReturn(true);
+
+            expect(vm.canCancelOrder()).toBe(true);
+            expect(authorizationService.hasRight).toHaveBeenCalledWith('TRANSFERS_SEND', {
+                facilityId: order.supplyingFacility.id
+            });
+        });
+
+        it('should not cancel a transfer with ORDERS_EDIT only', function() {
+            order.type = 'TRANSFER_PUSH';
+            spyOn(shipment, 'isEditable').andReturn(true);
+            authorizationService.hasRight.andCallFake(function(right) {
+                return right === 'ORDERS_EDIT';
+            });
+
+            expect(vm.canCancelOrder()).toBe(false);
+        });
+
+        it('should not cancel a requisition order with TRANSFERS_SEND only', function() {
+            order.type = 'REQUISITION';
+            spyOn(shipment, 'isEditable').andReturn(true);
+            authorizationService.hasRight.andCallFake(function(right) {
+                return right === 'TRANSFERS_SEND';
+            });
+
+            expect(vm.canCancelOrder()).toBe(false);
         });
 
     });

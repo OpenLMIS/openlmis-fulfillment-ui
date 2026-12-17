@@ -32,14 +32,15 @@
         'shipment', 'loadingModalService', '$state', '$window', 'fulfillmentUrlFactory',
         'messageService', 'accessTokenFactory', 'updatedOrder', 'QUANTITY_UNIT', 'tableLineItems',
         'VVM_STATUS', 'orderService', 'confirmService', 'notificationService',
-        'stateTrackerService', 'authorizationService', 'FULFILLMENT_RIGHTS'
+        'stateTrackerService', 'authorizationService', 'FULFILLMENT_RIGHTS', 'ORDER_TYPE'
     ];
 
     function ShipmentViewController(shipment, loadingModalService, $state, $window,
                                     fulfillmentUrlFactory, messageService, accessTokenFactory,
                                     updatedOrder, QUANTITY_UNIT, tableLineItems, VVM_STATUS,
                                     orderService, confirmService, notificationService,
-                                    stateTrackerService, authorizationService, FULFILLMENT_RIGHTS) {
+                                    stateTrackerService, authorizationService, FULFILLMENT_RIGHTS,
+                                    ORDER_TYPE) {
 
         var vm = this;
 
@@ -164,10 +165,14 @@
 
         function canCancelOrder() {
             return vm.shipment.isEditable() && authorizationService.hasRight(
-                FULFILLMENT_RIGHTS.ORDERS_EDIT, {
+                isTransfer(vm.order) ? FULFILLMENT_RIGHTS.TRANSFERS_SEND : FULFILLMENT_RIGHTS.ORDERS_EDIT, {
                     facilityId: vm.order.supplyingFacility.id
                 }
             );
+        }
+
+        function isTransfer(order) {
+            return order.type === ORDER_TYPE.TRANSFER_REQUEST || order.type === ORDER_TYPE.TRANSFER_PUSH;
         }
 
         function cancelOrder() {

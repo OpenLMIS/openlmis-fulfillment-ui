@@ -34,7 +34,11 @@
             url: '/:id/shipment',
             accessRights: [
                 FULFILLMENT_RIGHTS.SHIPMENTS_VIEW,
-                FULFILLMENT_RIGHTS.ORDERS_VIEW
+                FULFILLMENT_RIGHTS.ORDERS_VIEW,
+                FULFILLMENT_RIGHTS.TRANSFERS_VIEW,
+                FULFILLMENT_RIGHTS.TRANSFERS_REQUEST,
+                FULFILLMENT_RIGHTS.TRANSFERS_SEND,
+                FULFILLMENT_RIGHTS.TRANSFERS_RECEIVE
             ],
             areAllRightsRequired: false,
             resolve: {

@@ -21,9 +21,9 @@
         .module('proof-of-delivery-view')
         .config(routes);
 
-    routes.$inject = ['$stateProvider', 'FULFILLMENT_RIGHTS'];
+    routes.$inject = ['$stateProvider', 'FULFILLMENT_RIGHTS', 'ORDER_TYPE'];
 
-    function routes($stateProvider, FULFILLMENT_RIGHTS) {
+    function routes($stateProvider, FULFILLMENT_RIGHTS, ORDER_TYPE) {
 
         $stateProvider.state('openlmis.orders.podManage.podView', {
             label: 'proofOfDeliveryView.viewProofOfDelivery',
@@ -31,7 +31,11 @@
             accessRights: [
                 FULFILLMENT_RIGHTS.PODS_MANAGE,
                 FULFILLMENT_RIGHTS.PODS_VIEW,
-                FULFILLMENT_RIGHTS.SHIPMENTS_EDIT
+                FULFILLMENT_RIGHTS.SHIPMENTS_EDIT,
+                FULFILLMENT_RIGHTS.TRANSFERS_VIEW,
+                FULFILLMENT_RIGHTS.TRANSFERS_REQUEST,
+                FULFILLMENT_RIGHTS.TRANSFERS_SEND,
+                FULFILLMENT_RIGHTS.TRANSFERS_RECEIVE
             ],
             views: {
                 '@openlmis': {
@@ -54,11 +58,17 @@
                         },
                         canEdit: function(authorizationService, permissionService, order, proofOfDelivery) {
                             var user = authorizationService.getUser();
-                            return permissionService.hasPermission(user.user_id, {
-                                right: FULFILLMENT_RIGHTS.PODS_MANAGE,
-                                facilityId: order.requestingFacility.id,
-                                programId: order.program.id
-                            })
+                            // transfer rights are given per facility, without a program
+                            return (isTransfer(order, ORDER_TYPE)
+                                ? permissionService.hasPermissionWithAnyProgram(user.user_id, {
+                                    right: FULFILLMENT_RIGHTS.TRANSFERS_RECEIVE,
+                                    facilityId: order.requestingFacility.id
+                                })
+                                : permissionService.hasPermission(user.user_id, {
+                                    right: FULFILLMENT_RIGHTS.PODS_MANAGE,
+                                    facilityId: order.requestingFacility.id,
+                                    programId: order.program.id
+                                }))
                                 .then(function() {
                                     return proofOfDelivery.isInitiated();
                                 })
@@ -70,6 +80,10 @@
                 }
             }
         });
+    }
+
+    function isTransfer(order, ORDER_TYPE) {
+        return order.type === ORDER_TYPE.TRANSFER_REQUEST || order.type === ORDER_TYPE.TRANSFER_PUSH;
     }
 
 })();
