@@ -21,9 +21,9 @@
         .module('transfer-request')
         .config(routes);
 
-    routes.$inject = ['$stateProvider', 'ADMINISTRATION_RIGHTS'];
+    routes.$inject = ['$stateProvider', 'FULFILLMENT_RIGHTS'];
 
-    function routes($stateProvider, ADMINISTRATION_RIGHTS) {
+    function routes($stateProvider, FULFILLMENT_RIGHTS) {
         $stateProvider.state('openlmis.stockmanagement.transferRequest', {
             url: '/transferRequest?programId',
             label: 'transferRequest.title',
@@ -31,7 +31,7 @@
             priority: 45,
             // opened from the Transfers page
             showInNavigation: false,
-            accessRights: [ADMINISTRATION_RIGHTS.ORDER_CREATE],
+            accessRights: [FULFILLMENT_RIGHTS.TRANSFERS_REQUEST],
             views: {
                 '@openlmis': {
                     controller: 'TransferRequestController',
@@ -73,7 +73,7 @@
                 url: '/:orderId',
                 label: 'transferRequest.edit',
                 isOffline: false,
-                accessRights: [ADMINISTRATION_RIGHTS.ORDER_CREATE],
+                accessRights: [FULFILLMENT_RIGHTS.TRANSFERS_REQUEST],
                 views: {
                     '@openlmis': {
                         controller: 'TransferRequestTableController',

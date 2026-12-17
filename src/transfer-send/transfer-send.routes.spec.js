@@ -27,7 +27,6 @@ describe('openlmis.stockmanagement.transferSend state', function() {
             this.$q = $injector.get('$q');
             this.$state = $injector.get('$state');
             this.$rootScope = $injector.get('$rootScope');
-            this.FULFILLMENT_RIGHTS = $injector.get('FULFILLMENT_RIGHTS');
             this.transferService = $injector.get('transferService');
             this.programService = $injector.get('programService');
             this.facilityFactory = $injector.get('facilityFactory');
@@ -52,8 +51,8 @@ describe('openlmis.stockmanagement.transferSend state', function() {
         expect(this.state.url).toEqual('/transferSend?programId&destinationId');
     });
 
-    it('should require SHIPMENTS_EDIT right', function() {
-        expect(this.state.accessRights).toEqual([this.FULFILLMENT_RIGHTS.SHIPMENTS_EDIT]);
+    it('should require TRANSFERS_SEND right', function() {
+        expect(this.state.accessRights).toEqual(['TRANSFERS_SEND']);
     });
 
     it('should not be shown in navigation, as the Transfers page opens it', function() {
@@ -115,7 +114,7 @@ describe('openlmis.stockmanagement.transferSend state', function() {
         expect(result).toBeUndefined();
     });
 
-    it('should allow sending with SHIPMENTS_EDIT at the home facility', function() {
+    it('should allow sending with TRANSFERS_SEND at the home facility', function() {
         spyOn(this.permissionService, 'hasPermissionWithAnyProgram').andReturn(this.$q.resolve());
 
         var result;
@@ -128,12 +127,12 @@ describe('openlmis.stockmanagement.transferSend state', function() {
 
         expect(result).toBe(true);
         expect(this.permissionService.hasPermissionWithAnyProgram).toHaveBeenCalledWith('user-id', {
-            right: this.FULFILLMENT_RIGHTS.SHIPMENTS_EDIT,
+            right: 'TRANSFERS_SEND',
             facilityId: 'facility-id'
         });
     });
 
-    it('should not allow sending without SHIPMENTS_EDIT at the home facility', function() {
+    it('should not allow sending without TRANSFERS_SEND at the home facility', function() {
         spyOn(this.permissionService, 'hasPermissionWithAnyProgram').andReturn(this.$q.reject());
 
         var result;
@@ -219,9 +218,9 @@ describe('openlmis.stockmanagement.transferSend state', function() {
             };
         });
 
-        it('should open under the selection with SHIPMENTS_EDIT right', function() {
+        it('should open under the selection with TRANSFERS_SEND right', function() {
             expect(this.creationState.url).toEqual('/creation');
-            expect(this.creationState.accessRights).toEqual([this.FULFILLMENT_RIGHTS.SHIPMENTS_EDIT]);
+            expect(this.creationState.accessRights).toEqual(['TRANSFERS_SEND']);
             expect(this.creationState.isOffline).toBe(false);
             expect(this.creationState.views['@openlmis'].controller).toEqual('TransferSendCreationController');
             expect(this.creationState.views['@openlmis'].templateUrl)

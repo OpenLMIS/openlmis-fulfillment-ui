@@ -28,7 +28,7 @@ services:
     volumes:
       - '/openlmis-auth-ui'
   referencedata-ui:
-    image: openlmis/referencedata-ui:5.8.0-SNAPSHOT
+    image: openlmis/referencedata-ui:5.7.2-SNAPSHOT
     volumes:
       - '/openlmis-referencedata-ui'
   stockmanagement-ui:

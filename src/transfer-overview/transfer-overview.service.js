@@ -31,11 +31,11 @@
 
     service.$inject = [
         '$q', 'orderRepository', 'orderService', 'transferService', 'permissionService', 'ORDER_TYPE',
-        'ORDER_STATUS', 'FULFILLMENT_RIGHTS', 'ADMINISTRATION_RIGHTS', 'TRANSFER_OVERVIEW'
+        'ORDER_STATUS', 'FULFILLMENT_RIGHTS', 'TRANSFER_OVERVIEW'
     ];
 
     function service($q, orderRepository, orderService, transferService, permissionService, ORDER_TYPE,
-                     ORDER_STATUS, FULFILLMENT_RIGHTS, ADMINISTRATION_RIGHTS, TRANSFER_OVERVIEW) {
+                     ORDER_STATUS, FULFILLMENT_RIGHTS, TRANSFER_OVERVIEW) {
 
         var CREATING = 'CREATING';
 
@@ -54,9 +54,10 @@
          *
          * @param  {String}  userId     the current user
          * @param  {String}  facilityId the home facility
-         * @return {Promise}            the rights: canRequest (ORDER_CREATE), canFulfil (SHIPMENTS_EDIT),
-         *                              canViewShipments, canViewPods and podManagePrograms, the ids of the
-         *                              programs with PODS_MANAGE
+         * @return {Promise}            the rights: canRequest (TRANSFERS_REQUEST), canFulfil
+         *                              (TRANSFERS_SEND), canViewShipments (TRANSFERS_VIEW or SEND),
+         *                              canViewPods (TRANSFERS_VIEW, REQUEST or RECEIVE) and canReceive
+         *                              (TRANSFERS_RECEIVE); none when the permissions cannot be loaded
          */
         function getRights(userId, facilityId) {
             return permissionService.load(userId)
@@ -65,26 +66,22 @@
                         return permission.facilityId === facilityId;
                     });
 
+                    var canView = hasRight(atFacility, FULFILLMENT_RIGHTS.TRANSFERS_VIEW),
+                        canRequest = hasRight(atFacility, FULFILLMENT_RIGHTS.TRANSFERS_REQUEST),
+                        canSend = hasRight(atFacility, FULFILLMENT_RIGHTS.TRANSFERS_SEND),
+                        canReceive = hasRight(atFacility, FULFILLMENT_RIGHTS.TRANSFERS_RECEIVE);
+
+                    // each action right also shows the transfers on its own side, as the backend does
                     return {
-                        canRequest: hasRight(atFacility, ADMINISTRATION_RIGHTS.ORDER_CREATE),
-                        canFulfil: hasRight(atFacility, FULFILLMENT_RIGHTS.SHIPMENTS_EDIT),
-                        canViewShipments: hasRight(atFacility, FULFILLMENT_RIGHTS.SHIPMENTS_VIEW) ||
-                            hasRight(atFacility, FULFILLMENT_RIGHTS.SHIPMENTS_EDIT),
-                        canViewPods: hasRight(atFacility, FULFILLMENT_RIGHTS.PODS_VIEW) ||
-                            hasRight(atFacility, FULFILLMENT_RIGHTS.PODS_MANAGE),
-                        podManagePrograms: atFacility
-                            .filter(function(permission) {
-                                return permission.right === FULFILLMENT_RIGHTS.PODS_MANAGE;
-                            })
-                            .map(function(permission) {
-                                return permission.programId;
-                            })
+                        canRequest: canRequest,
+                        canFulfil: canSend,
+                        canViewShipments: canView || canSend,
+                        canViewPods: canView || canRequest || canReceive,
+                        canReceive: canReceive
                     };
                 })
                 .catch(function() {
-                    return {
-                        podManagePrograms: []
-                    };
+                    return {};
                 });
         }
 
