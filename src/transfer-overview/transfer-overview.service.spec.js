@@ -76,10 +76,14 @@ describe('transferOverviewService', function() {
                 canViewPods: false,
                 canReceive: false
             };
+
+            this.noneBut = function(granted) {
+                return angular.extend({}, this.none, granted);
+            };
         });
 
         it('should let TRANSFERS_REQUEST at the home facility request and view PODs', function() {
-            expect(this.getRightsWith([this.at('TRANSFERS_REQUEST', 'home-id')])).toEqual(angular.extend(this.none, {
+            expect(this.getRightsWith([this.at('TRANSFERS_REQUEST', 'home-id')])).toEqual(this.noneBut({
                 canRequest: true,
                 canViewPods: true
             }));
@@ -88,21 +92,21 @@ describe('transferOverviewService', function() {
         });
 
         it('should let TRANSFERS_SEND at the home facility fulfil and view shipments', function() {
-            expect(this.getRightsWith([this.at('TRANSFERS_SEND', 'home-id')])).toEqual(angular.extend(this.none, {
+            expect(this.getRightsWith([this.at('TRANSFERS_SEND', 'home-id')])).toEqual(this.noneBut({
                 canFulfil: true,
                 canViewShipments: true
             }));
         });
 
         it('should let TRANSFERS_VIEW at the home facility view shipments and PODs', function() {
-            expect(this.getRightsWith([this.at('TRANSFERS_VIEW', 'home-id')])).toEqual(angular.extend(this.none, {
+            expect(this.getRightsWith([this.at('TRANSFERS_VIEW', 'home-id')])).toEqual(this.noneBut({
                 canViewShipments: true,
                 canViewPods: true
             }));
         });
 
         it('should let TRANSFERS_RECEIVE at the home facility receive and view PODs', function() {
-            expect(this.getRightsWith([this.at('TRANSFERS_RECEIVE', 'home-id')])).toEqual(angular.extend(this.none, {
+            expect(this.getRightsWith([this.at('TRANSFERS_RECEIVE', 'home-id')])).toEqual(this.noneBut({
                 canViewPods: true,
                 canReceive: true
             }));
