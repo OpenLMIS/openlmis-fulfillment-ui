@@ -21,9 +21,9 @@
         .module('proof-of-delivery-view')
         .config(routes);
 
-    routes.$inject = ['$stateProvider', 'FULFILLMENT_RIGHTS', 'ORDER_TYPE'];
+    routes.$inject = ['$stateProvider', 'FULFILLMENT_RIGHTS'];
 
-    function routes($stateProvider, FULFILLMENT_RIGHTS, ORDER_TYPE) {
+    function routes($stateProvider, FULFILLMENT_RIGHTS) {
 
         $stateProvider.state('openlmis.orders.podManage.podView', {
             label: 'proofOfDeliveryView.viewProofOfDelivery',
@@ -56,10 +56,11 @@
                             return fulfillingLineItemFactory
                                 .groupByOrderable(proofOfDelivery.lineItems, order.orderLineItems);
                         },
-                        canEdit: function(authorizationService, permissionService, order, proofOfDelivery) {
+                        canEdit: function(authorizationService, permissionService, order, proofOfDelivery,
+                            orderTypeFactory) {
                             var user = authorizationService.getUser();
                             // transfer rights are given per facility, without a program
-                            return (isTransfer(order, ORDER_TYPE)
+                            return (orderTypeFactory.isTransfer(order)
                                 ? permissionService.hasPermissionWithAnyProgram(user.user_id, {
                                     right: FULFILLMENT_RIGHTS.TRANSFERS_RECEIVE,
                                     facilityId: order.requestingFacility.id
@@ -80,10 +81,6 @@
                 }
             }
         });
-    }
-
-    function isTransfer(order, ORDER_TYPE) {
-        return order.type === ORDER_TYPE.TRANSFER_REQUEST || order.type === ORDER_TYPE.TRANSFER_PUSH;
     }
 
 })();

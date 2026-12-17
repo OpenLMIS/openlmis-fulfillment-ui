@@ -105,4 +105,33 @@ describe('orderTypeFactory', function() {
             });
         });
     });
+
+    describe('isTransfer', function() {
+
+        beforeEach(function() {
+            load.call(this, false);
+        });
+
+        it('should be true for a transfer request and a transfer push', function() {
+            expect(this.orderTypeFactory.isTransfer({
+                type: 'TRANSFER_REQUEST'
+            })).toBe(true);
+
+            expect(this.orderTypeFactory.isTransfer({
+                type: 'TRANSFER_PUSH'
+            })).toBe(true);
+        });
+
+        it('should be false for a requisition, a requisition-less and an untyped order', function() {
+            expect(this.orderTypeFactory.isTransfer({
+                type: 'REQUISITION'
+            })).toBe(false);
+
+            expect(this.orderTypeFactory.isTransfer({
+                type: 'REQUISITION_LESS'
+            })).toBe(false);
+
+            expect(this.orderTypeFactory.isTransfer({})).toBe(false);
+        });
+    });
 });

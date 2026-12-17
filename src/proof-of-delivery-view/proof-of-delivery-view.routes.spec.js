@@ -30,6 +30,7 @@ describe('openlmis.orders.podManage.podView state', function() {
             this.$rootScope = $injector.get('$rootScope');
             this.authorizationService = $injector.get('authorizationService');
             this.permissionService = $injector.get('permissionService');
+            this.orderTypeFactory = $injector.get('orderTypeFactory');
         });
 
         this.state = this.$state.get('openlmis.orders.podManage.podView');
@@ -62,7 +63,7 @@ describe('openlmis.orders.podManage.podView state', function() {
         this.canEdit = function(order) {
             var result;
             this.state.views['@openlmis'].resolve.canEdit(this.authorizationService, this.permissionService,
-                order, this.proofOfDelivery)
+                order, this.proofOfDelivery, this.orderTypeFactory)
                 .then(function(value) {
                     result = value;
                 });
