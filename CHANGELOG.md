@@ -7,6 +7,9 @@ New functionality:
 * [OLMIS-8457](https://openlmis.atlassian.net/browse/OLMIS-8457): Add the Reallocate Stock page under Stock management, behind the same `SHOW_TRANSFERS` flag. A user with TRANSFERS_SEND picks a program, a sending facility and one of its transfer partners, then the lots to send with the doses/packs toggle. The stock is sent in one step (order, shipped shipment, issue and proof of delivery), in whole packs.
 * [OLMIS-8493](https://openlmis.atlassian.net/browse/OLMIS-8493): The Transfers, Request Transfer and Reallocate Stock pages use the TRANSFERS_VIEW, TRANSFERS_REQUEST, TRANSFERS_SEND and TRANSFERS_RECEIVE rights instead of ORDER_CREATE, SHIPMENTS_* and PODS_*. The shipment view and the proof of delivery view open with them too; on a transfer, Cancel needs TRANSFERS_SEND at the supplying facility and confirming the proof of delivery needs TRANSFERS_RECEIVE at the requesting facility. Requires referencedata-ui with the transfer rights and fulfillment with OLMIS-8493.
 
+Bug fixes:
+* [OLMIS-8457](https://openlmis.atlassian.net/browse/OLMIS-8457): The proof of delivery view leaves out the Reporting Period for orders without a processing period (transfers and requisition-less orders), where it showed the raw `{{vm.order.processingPeriod | period}}` text.
+
 6.2.0 / 2026-09-29
 =================
 Improvements:
