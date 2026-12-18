@@ -37,7 +37,8 @@
         return {
             getAll: getAll,
             isEnabled: isEnabled,
-            applyDefault: applyDefault
+            applyDefault: applyDefault,
+            isTransfer: isTransfer
         };
 
         /**
@@ -89,6 +90,18 @@
             }
 
             return result;
+        }
+
+        /**
+         * @ngdoc method
+         * @methodOf order.orderTypeFactory
+         * @name isTransfer
+         *
+         * @param  {Object}  order the order, with its type
+         * @return {boolean}       true for a transfer request or a transfer push
+         */
+        function isTransfer(order) {
+            return order.type === ORDER_TYPE.TRANSFER_REQUEST || order.type === ORDER_TYPE.TRANSFER_PUSH;
         }
     }
 

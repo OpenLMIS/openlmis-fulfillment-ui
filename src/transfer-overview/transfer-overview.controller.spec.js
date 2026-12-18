@@ -38,7 +38,7 @@ describe('TransferOverviewController', function() {
             canFulfil: true,
             canViewShipments: true,
             canViewPods: true,
-            podManagePrograms: ['program-a']
+            canReceive: true
         };
 
         this.order = function(type, status, programId) {
@@ -163,11 +163,10 @@ describe('TransferOverviewController', function() {
             });
         });
 
-        it('should not edit a draft request without ORDER_CREATE', function() {
+        it('should not edit a draft request without TRANSFERS_REQUEST', function() {
             expect(this.actionOf(this.order('TRANSFER_REQUEST', 'CREATING'), {
                 rights: {
-                    canViewPods: true,
-                    podManagePrograms: []
+                    canViewPods: true
                 }
             })).toBeUndefined();
         });
@@ -178,7 +177,7 @@ describe('TransferOverviewController', function() {
                 .toEqual('transferOverview.waitingForSupplier');
         });
 
-        it('should receive shipped stock with PODS_MANAGE for its program', function() {
+        it('should receive shipped stock with TRANSFERS_RECEIVE', function() {
             expect(this.actionOf(this.order('TRANSFER_PUSH', 'SHIPPED'))).toEqual({
                 label: 'transferOverview.receive',
                 kind: 'primary',
@@ -186,9 +185,17 @@ describe('TransferOverviewController', function() {
             });
         });
 
-        it('should only view shipped stock of a program without PODS_MANAGE', function() {
+        it('should receive shipped stock of any program with TRANSFERS_RECEIVE', function() {
             expect(this.actionOf(this.order('TRANSFER_REQUEST', 'SHIPPED', 'program-b')).label)
-                .toEqual('transferOverview.view');
+                .toEqual('transferOverview.receive');
+        });
+
+        it('should only view shipped stock without TRANSFERS_RECEIVE', function() {
+            expect(this.actionOf(this.order('TRANSFER_REQUEST', 'SHIPPED'), {
+                rights: {
+                    canViewPods: true
+                }
+            }).label).toEqual('transferOverview.view');
         });
 
         it('should view received stock with a proof of delivery right', function() {
@@ -201,9 +208,7 @@ describe('TransferOverviewController', function() {
 
         it('should show nothing for received stock without a proof of delivery right', function() {
             expect(this.actionOf(this.order('TRANSFER_PUSH', 'RECEIVED'), {
-                rights: {
-                    podManagePrograms: []
-                }
+                rights: {}
             })).toBeUndefined();
         });
     });
@@ -229,12 +234,11 @@ describe('TransferOverviewController', function() {
             }).label).toEqual('transferOverview.continueFulfilment');
         });
 
-        it('should not fulfil without SHIPMENTS_EDIT', function() {
+        it('should not fulfil without TRANSFERS_SEND', function() {
             expect(this.actionOf(this.order('TRANSFER_REQUEST', 'ORDERED'), {
                 tab: 'outgoing',
                 rights: {
-                    canViewShipments: true,
-                    podManagePrograms: []
+                    canViewShipments: true
                 }
             })).toBeUndefined();
         });
@@ -252,9 +256,7 @@ describe('TransferOverviewController', function() {
         it('should not view the shipment without a shipment right', function() {
             expect(this.actionOf(this.order('TRANSFER_PUSH', 'SHIPPED'), {
                 tab: 'outgoing',
-                rights: {
-                    podManagePrograms: []
-                }
+                rights: {}
             })).toBeUndefined();
         });
     });

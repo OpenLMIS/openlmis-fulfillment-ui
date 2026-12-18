@@ -31,7 +31,11 @@
             accessRights: [
                 FULFILLMENT_RIGHTS.PODS_MANAGE,
                 FULFILLMENT_RIGHTS.PODS_VIEW,
-                FULFILLMENT_RIGHTS.SHIPMENTS_EDIT
+                FULFILLMENT_RIGHTS.SHIPMENTS_EDIT,
+                FULFILLMENT_RIGHTS.TRANSFERS_VIEW,
+                FULFILLMENT_RIGHTS.TRANSFERS_REQUEST,
+                FULFILLMENT_RIGHTS.TRANSFERS_SEND,
+                FULFILLMENT_RIGHTS.TRANSFERS_RECEIVE
             ],
             views: {
                 '@openlmis': {
@@ -52,13 +56,20 @@
                             return fulfillingLineItemFactory
                                 .groupByOrderable(proofOfDelivery.lineItems, order.orderLineItems);
                         },
-                        canEdit: function(authorizationService, permissionService, order, proofOfDelivery) {
+                        canEdit: function(authorizationService, permissionService, order, proofOfDelivery,
+                            orderTypeFactory) {
                             var user = authorizationService.getUser();
-                            return permissionService.hasPermission(user.user_id, {
-                                right: FULFILLMENT_RIGHTS.PODS_MANAGE,
-                                facilityId: order.requestingFacility.id,
-                                programId: order.program.id
-                            })
+                            // transfer rights are given per facility, without a program
+                            return (orderTypeFactory.isTransfer(order)
+                                ? permissionService.hasPermissionWithAnyProgram(user.user_id, {
+                                    right: FULFILLMENT_RIGHTS.TRANSFERS_RECEIVE,
+                                    facilityId: order.requestingFacility.id
+                                })
+                                : permissionService.hasPermission(user.user_id, {
+                                    right: FULFILLMENT_RIGHTS.PODS_MANAGE,
+                                    facilityId: order.requestingFacility.id,
+                                    programId: order.program.id
+                                }))
                                 .then(function() {
                                     return proofOfDelivery.isInitiated();
                                 })

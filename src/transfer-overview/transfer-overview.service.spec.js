@@ -54,41 +54,81 @@ describe('transferOverviewService', function() {
     describe('getRights', function() {
 
         beforeEach(function() {
-            spyOn(this.permissionService, 'load').andReturn(this.$q.resolve([
-                {
-                    right: 'ORDER_CREATE',
-                    facilityId: 'home-id',
-                    programId: 'program-a'
-                },
-                {
-                    right: 'PODS_MANAGE',
-                    facilityId: 'home-id',
-                    programId: 'program-a'
-                },
-                {
-                    right: 'PODS_MANAGE',
-                    facilityId: 'other-id',
-                    programId: 'program-b'
-                },
-                {
-                    right: 'SHIPMENTS_EDIT',
-                    facilityId: 'other-id',
-                    programId: 'program-a'
-                }
-            ]));
-        });
+            spyOn(this.permissionService, 'load');
 
-        it('should check the rights at the home facility only', function() {
-            var rights = this.resolve(this.transferOverviewService.getRights('user-id', 'home-id'));
+            this.getRightsWith = function(permissions) {
+                this.permissionService.load.andReturn(this.$q.resolve(permissions));
+                return this.resolve(this.transferOverviewService.getRights('user-id', 'home-id'));
+            };
 
-            expect(this.permissionService.load).toHaveBeenCalledWith('user-id');
-            expect(rights).toEqual({
-                canRequest: true,
+            this.at = function(right, facilityId, programId) {
+                return {
+                    right: right,
+                    facilityId: facilityId,
+                    programId: programId
+                };
+            };
+
+            this.none = {
+                canRequest: false,
                 canFulfil: false,
                 canViewShipments: false,
+                canViewPods: false,
+                canReceive: false
+            };
+
+            this.noneBut = function(granted) {
+                return angular.extend({}, this.none, granted);
+            };
+        });
+
+        it('should let TRANSFERS_REQUEST at the home facility request and view PODs', function() {
+            expect(this.getRightsWith([this.at('TRANSFERS_REQUEST', 'home-id')])).toEqual(this.noneBut({
+                canRequest: true,
+                canViewPods: true
+            }));
+
+            expect(this.permissionService.load).toHaveBeenCalledWith('user-id');
+        });
+
+        it('should let TRANSFERS_SEND at the home facility fulfil and view shipments', function() {
+            expect(this.getRightsWith([this.at('TRANSFERS_SEND', 'home-id')])).toEqual(this.noneBut({
+                canFulfil: true,
+                canViewShipments: true
+            }));
+        });
+
+        it('should let TRANSFERS_VIEW at the home facility view shipments and PODs', function() {
+            expect(this.getRightsWith([this.at('TRANSFERS_VIEW', 'home-id')])).toEqual(this.noneBut({
+                canViewShipments: true,
+                canViewPods: true
+            }));
+        });
+
+        it('should let TRANSFERS_RECEIVE at the home facility receive and view PODs', function() {
+            expect(this.getRightsWith([this.at('TRANSFERS_RECEIVE', 'home-id')])).toEqual(this.noneBut({
                 canViewPods: true,
-                podManagePrograms: ['program-a']
-            });
+                canReceive: true
+            }));
+        });
+
+        it('should give no rights for transfer rights at another facility', function() {
+            expect(this.getRightsWith([
+                this.at('TRANSFERS_VIEW', 'other-id'),
+                this.at('TRANSFERS_REQUEST', 'other-id'),
+                this.at('TRANSFERS_SEND', 'other-id'),
+                this.at('TRANSFERS_RECEIVE', 'other-id')
+            ])).toEqual(this.none);
+        });
+
+        it('should give no rights for the order, shipment and POD rights at the home facility', function() {
+            expect(this.getRightsWith([
+                this.at('ORDER_CREATE', 'home-id', 'program-a'),
+                this.at('SHIPMENTS_EDIT', 'home-id'),
+                this.at('SHIPMENTS_VIEW', 'home-id'),
+                this.at('PODS_MANAGE', 'home-id', 'program-a'),
+                this.at('PODS_VIEW', 'home-id', 'program-a')
+            ])).toEqual(this.none);
         });
 
         it('should give no rights when permissions cannot be loaded', function() {
@@ -96,9 +136,7 @@ describe('transferOverviewService', function() {
 
             var rights = this.resolve(this.transferOverviewService.getRights('user-id', 'home-id'));
 
-            expect(rights).toEqual({
-                podManagePrograms: []
-            });
+            expect(rights).toEqual({});
         });
     });
 

@@ -21,9 +21,9 @@
         .module('transfer-overview')
         .config(routes);
 
-    routes.$inject = ['$stateProvider', 'ADMINISTRATION_RIGHTS', 'FULFILLMENT_RIGHTS', 'SHOW_TRANSFERS'];
+    routes.$inject = ['$stateProvider', 'FULFILLMENT_RIGHTS', 'SHOW_TRANSFERS'];
 
-    function routes($stateProvider, ADMINISTRATION_RIGHTS, FULFILLMENT_RIGHTS, SHOW_TRANSFERS) {
+    function routes($stateProvider, FULFILLMENT_RIGHTS, SHOW_TRANSFERS) {
         $stateProvider.state('openlmis.stockmanagement.transfers', {
             url: '/transfers?tab&programId&type&status&partnerId&page&size',
             label: 'transferOverview.title',
@@ -32,8 +32,10 @@
             priority: 35,
             showInNavigation: SHOW_TRANSFERS,
             accessRights: [
-                ADMINISTRATION_RIGHTS.ORDER_CREATE,
-                FULFILLMENT_RIGHTS.SHIPMENTS_EDIT
+                FULFILLMENT_RIGHTS.TRANSFERS_VIEW,
+                FULFILLMENT_RIGHTS.TRANSFERS_REQUEST,
+                FULFILLMENT_RIGHTS.TRANSFERS_SEND,
+                FULFILLMENT_RIGHTS.TRANSFERS_RECEIVE
             ],
             areAllRightsRequired: false,
             views: {
@@ -56,9 +58,7 @@
                 },
                 rights: function(user, facility, transferOverviewService) {
                     if (!facility) {
-                        return {
-                            podManagePrograms: []
-                        };
+                        return {};
                     }
                     return transferOverviewService.getRights(user.user_id, facility.id);
                 },

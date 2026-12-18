@@ -27,8 +27,6 @@ describe('openlmis.stockmanagement.transfers state', function() {
             this.$q = $injector.get('$q');
             this.$state = $injector.get('$state');
             this.$rootScope = $injector.get('$rootScope');
-            this.ADMINISTRATION_RIGHTS = $injector.get('ADMINISTRATION_RIGHTS');
-            this.FULFILLMENT_RIGHTS = $injector.get('FULFILLMENT_RIGHTS');
             this.SHOW_TRANSFERS = $injector.get('SHOW_TRANSFERS');
             this.TRANSFER_OVERVIEW = $injector.get('TRANSFER_OVERVIEW');
             this.programService = $injector.get('programService');
@@ -67,10 +65,12 @@ describe('openlmis.stockmanagement.transfers state', function() {
         expect(this.state.url).toEqual('/transfers?tab&programId&type&status&partnerId&page&size');
     });
 
-    it('should require ORDER_CREATE or SHIPMENTS_EDIT', function() {
+    it('should require any of the transfer rights', function() {
         expect(this.state.accessRights).toEqual([
-            this.ADMINISTRATION_RIGHTS.ORDER_CREATE,
-            this.FULFILLMENT_RIGHTS.SHIPMENTS_EDIT
+            'TRANSFERS_VIEW',
+            'TRANSFERS_REQUEST',
+            'TRANSFERS_SEND',
+            'TRANSFERS_RECEIVE'
         ]);
 
         expect(this.state.areAllRightsRequired).toBe(false);
@@ -110,9 +110,7 @@ describe('openlmis.stockmanagement.transfers state', function() {
         });
 
         it('should give no rights without a home facility', function() {
-            expect(this.state.resolve.rights(this.user, undefined, this.transferOverviewService)).toEqual({
-                podManagePrograms: []
-            });
+            expect(this.state.resolve.rights(this.user, undefined, this.transferOverviewService)).toEqual({});
         });
     });
 

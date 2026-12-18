@@ -27,7 +27,6 @@ describe('openlmis.stockmanagement.transferRequest state', function() {
             this.$q = $injector.get('$q');
             this.$state = $injector.get('$state');
             this.$rootScope = $injector.get('$rootScope');
-            this.ADMINISTRATION_RIGHTS = $injector.get('ADMINISTRATION_RIGHTS');
             this.ORDER_TYPE = $injector.get('ORDER_TYPE');
             this.transferService = $injector.get('transferService');
             this.programService = $injector.get('programService');
@@ -67,9 +66,9 @@ describe('openlmis.stockmanagement.transferRequest state', function() {
         expect(this.state.url).toEqual('/transferRequest?programId');
     });
 
-    it('should require ORDER_CREATE right', function() {
-        expect(this.state.accessRights).toEqual([this.ADMINISTRATION_RIGHTS.ORDER_CREATE]);
-        expect(this.tableState.accessRights).toEqual([this.ADMINISTRATION_RIGHTS.ORDER_CREATE]);
+    it('should require TRANSFERS_REQUEST right', function() {
+        expect(this.state.accessRights).toEqual(['TRANSFERS_REQUEST']);
+        expect(this.tableState.accessRights).toEqual(['TRANSFERS_REQUEST']);
     });
 
     it('should not be shown in navigation, as the Transfers page opens it', function() {

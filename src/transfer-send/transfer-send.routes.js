@@ -30,7 +30,7 @@
             priority: 46,
             // opened from the Transfers page
             showInNavigation: false,
-            accessRights: [FULFILLMENT_RIGHTS.SHIPMENTS_EDIT],
+            accessRights: [FULFILLMENT_RIGHTS.TRANSFERS_SEND],
             views: {
                 '@openlmis': {
                     controller: 'TransferSendController',
@@ -57,7 +57,7 @@
                         return false;
                     }
                     return permissionService.hasPermissionWithAnyProgram(user.user_id, {
-                        right: FULFILLMENT_RIGHTS.SHIPMENTS_EDIT,
+                        right: FULFILLMENT_RIGHTS.TRANSFERS_SEND,
                         facilityId: facility.id
                     })
                         .then(function() {
@@ -78,7 +78,7 @@
             .state('openlmis.stockmanagement.transferSend.creation', {
                 url: '/creation',
                 isOffline: false,
-                accessRights: [FULFILLMENT_RIGHTS.SHIPMENTS_EDIT],
+                accessRights: [FULFILLMENT_RIGHTS.TRANSFERS_SEND],
                 views: {
                     '@openlmis': {
                         controller: 'TransferSendCreationController',
