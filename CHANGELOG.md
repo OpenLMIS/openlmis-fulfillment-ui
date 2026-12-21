@@ -9,6 +9,7 @@ New functionality:
 
 Bug fixes:
 * [OLMIS-8457](https://openlmis.atlassian.net/browse/OLMIS-8457): The proof of delivery view leaves out the Reporting Period for orders without a processing period (transfers and requisition-less orders), where it showed the raw `{{vm.order.processingPeriod | period}}` text.
+* [OLMIS-8418](https://openlmis.atlassian.net/browse/OLMIS-8418): The shipment view no longer shows "Internal application error" for Cancelled or Received orders, or when a shipped product has no stock card.
 
 6.2.0 / 2026-09-29
 =================
