@@ -26,7 +26,7 @@
             <strong>{{'proofOfDeliveryView.orderDate' | message}}</strong>
             {{vm.order.createdDate | openlmisDatetime}}
         </li>
-        <li>
+        <li ng-if="vm.order.processingPeriod">
             <strong>{{'proofOfDeliveryView.reportingPeriod' | message}}</strong>
             {{vm.order.processingPeriod | period}}
         </li>
